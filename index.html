@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WH-Questions: What, When, Who, Where</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;700;800;900&display=swap">
+<style>
+/* Layout: WH-questions mission map for online A1–A2 adults — night navy, one colour per question word (What amber, When teal, Who pink, Where blue); word tiles, interview form with copy-to-chat/cyan/pink accents, chunky Bungee type; one question at a time with XP, streaks and stars */
+:root{
+  --bg:#0f1330; --bg2:#161b44; --panel:#1d2354; --panel2:#262d66; --ink:#f3f4ff; --muted:#aab0e0; --line:#343c7d;
+  --lime:#9be15d; --pink:#ff4fa3; --cyan:#3be3ff; --sun:#ffcf3a; --violet:#9b7bff;
+  --ok:#4be08a; --no:#ff6b6b;
+  --display:"Bungee", "Arial Black", system-ui, sans-serif; --body:"Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(1200px 600px at 80% -10%,#2a2170 0%,transparent 60%),radial-gradient(900px 500px at -10% 20%,#14306a 0%,transparent 55%),var(--bg);background-attachment:fixed;color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;min-height:100vh}
+.inner{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font-family:var(--body);color:inherit}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+
+/* HUD */
+.hud{position:sticky;top:0;z-index:20;background:rgba(15,19,48,.92);backdrop-filter:blur(8px);border-bottom:2px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.hud .inner{display:flex;align-items:center;gap:12px;padding-block:10px;flex-wrap:wrap}
+.lvl{font-family:var(--display);font-size:.95rem;color:var(--sun);white-space:nowrap}
+.xp{flex:1 1 160px;min-width:120px;height:14px;background:var(--bg2);border:2px solid var(--line);border-radius:999px;overflow:hidden}
+.xp i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--lime),var(--cyan));transition:width .4s}
+.xpn{font-weight:900;font-size:.9rem;color:var(--lime);white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:4px;font-weight:900;background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:3px 10px;font-size:.9rem}
+.icon-btn{background:var(--panel);border:2px solid var(--line);border-radius:10px;width:38px;height:34px;cursor:pointer;font-size:1rem}
+
+header.hero .inner{padding-block:28px 10px}
+.kick{font:900 .78rem var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--cyan)}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(2rem,7vw,3.6rem);line-height:1;margin:6px 0 8px;text-shadow:0 0 18px rgba(184,243,74,.35)}
+h1 span{color:var(--lime)}
+.lead{color:var(--muted);max-width:62ch;margin:0}
+h2{font-family:var(--display);font-weight:400;font-size:clamp(1.4rem,4.5vw,2rem);line-height:1.1;margin:2px 0 0}
+h3{font-family:var(--display);font-weight:400;font-size:1.1rem;margin:0 0 8px;color:var(--cyan)}
+
+/* MAP */
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px;padding-block:18px 50px}
+.mcard{position:relative;text-align:left;background:linear-gradient(160deg,var(--panel2),var(--panel));border:2px solid var(--line);border-radius:20px;padding:16px 16px 14px;cursor:pointer;display:grid;gap:6px;transition:transform .15s,border-color .15s,box-shadow .15s}
+.mcard:hover{transform:translateY(-3px);border-color:var(--c,var(--lime));box-shadow:0 10px 30px -12px var(--c,var(--lime))}
+.mcard .ic{font-size:2rem;line-height:1}
+.mcard .n{position:absolute;top:12px;right:14px;font-family:var(--display);color:var(--c,var(--lime));font-size:1.4rem;opacity:.85}
+.mcard b{font-family:var(--display);font-weight:400;font-size:1.15rem;line-height:1.15}
+.mcard .sub{color:var(--muted);font-weight:700;font-size:.92rem}
+.mcard .ref{font:900 .72rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--c,var(--lime))}
+.stars{letter-spacing:2px;font-size:1.1rem}
+.stars .off{opacity:.25;filter:grayscale(1)}
+.mcard.done{border-color:var(--c,var(--lime))}
+.mcard.boss{--c:var(--pink);background:linear-gradient(160deg,#3a1d54,#22184a)}
+.mcard.bonus{--c:var(--sun)}
+
+/* MISSION VIEW */
+.mtop{display:flex;gap:14px;align-items:center;padding-top:20px;flex-wrap:wrap}
+.btn{font:900 1rem var(--body);padding:11px 20px;border-radius:14px;border:2px solid var(--line);background:var(--panel);cursor:pointer}
+.btn.go{background:var(--lime);border-color:var(--lime);color:#14172f}
+.btn.pink{background:var(--pink);border-color:var(--pink);color:#fff}
+.btn.ghost{background:transparent}
+.mbar{height:10px;border-radius:999px;background:var(--bg2);border:2px solid var(--line);margin:14px 0;overflow:hidden}
+.mbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--sun));transition:width .35s}
+.intro{background:var(--bg2);border:2px dashed var(--line);border-radius:16px;padding:12px 16px;margin-bottom:14px;color:var(--muted);font-weight:700}
+.intro b{color:var(--ink)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin-bottom:14px}
+.rule{background:var(--panel);border:2px solid var(--line);border-left:6px solid var(--c,var(--cyan));border-radius:14px;padding:10px 14px;font-weight:700}
+.rule b{color:var(--c,var(--cyan));font-family:var(--display);font-weight:400}
+.qcard{background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:18px 18px 16px;display:grid;gap:14px;margin-bottom:30px}
+.qmeta{display:flex;justify-content:space-between;font:900 .8rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.prompt{font-size:1.25rem;font-weight:800;line-height:1.55}
+.prompt small{display:block;font-size:.9rem;color:var(--muted);font-weight:700;margin-top:4px}
+.prompt .h{color:var(--muted);font-style:italic;font-weight:700;font-size:1rem}
+.prompt svg{width:76px;height:76px;float:left;margin:0 12px 4px 0;border-radius:14px}
+.gap{display:inline-block;min-width:4.2em;border-bottom:3px dashed var(--sun);text-align:center;color:var(--sun);padding:0 4px}
+.gap.filled{border-bottom-style:solid;color:var(--lime)}
+.red{color:var(--pink);font-weight:900}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.opt{font:800 1.05rem var(--body);text-align:left;padding:13px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg2);cursor:pointer;transition:transform .1s,border-color .15s,background .15s}
+.opt:hover{border-color:var(--cyan);transform:translateY(-1px)}
+.opt.right{background:rgba(75,224,138,.18);border-color:var(--ok);color:var(--ok)}
+.opt.wrong{background:rgba(255,107,107,.15);border-color:var(--no);color:var(--no)}
+.fb{border-radius:14px;padding:10px 14px;font-weight:800}
+.fb.good{background:rgba(75,224,138,.14);color:var(--ok)}
+.fb.bad{background:rgba(255,107,107,.13);color:#ffb0b0}
+.fb span{display:block;color:var(--ink);font-weight:700;margin-top:3px}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.pop{animation:pop .3s ease-out}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+.hearts{letter-spacing:2px;font-size:1rem}
+
+/* chat log */
+.log{display:grid;gap:8px;margin-bottom:14px}
+.bubble{max-width:min(560px,88%);padding:10px 14px;border-radius:18px;font-weight:700;background:var(--panel2);justify-self:start;border-bottom-left-radius:4px}
+.bubble.r{justify-self:end;background:#3a2a6e;border-bottom-left-radius:18px;border-bottom-right-radius:4px}
+.bubble .gap{min-width:0;border:0;padding:0}
+.bubble .h{display:none}
+
+/* never slots */
+.tokens{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.tok{padding:2px 2px}
+.slot{min-width:30px;height:34px;border-radius:10px;border:2px dashed var(--line);background:transparent;cursor:pointer;font:900 .95rem var(--body);color:var(--muted);padding:0 6px}
+.slot:hover{border-color:var(--sun);color:var(--sun)}
+.slot.right{border:2px solid var(--ok);background:rgba(75,224,138,.18);color:var(--ok)}
+.slot.wrong{border:2px solid var(--no);background:rgba(255,107,107,.15);color:var(--no);text-decoration:line-through}
+
+/* speed */
+.speed{display:grid;gap:14px;justify-items:center;text-align:center;background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:20px 16px;margin-bottom:30px}
+.timer{width:100%;height:12px;border-radius:999px;background:var(--bg2);overflow:hidden}
+.timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--pink),var(--sun))}
+.big{font-family:var(--display);font-size:clamp(1.7rem,7vw,2.8rem);line-height:1.1;min-height:1.2em}
+.big.flash-ok{color:var(--ok)}.big.flash-no{color:var(--no)}
+.fsbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(100%,480px)}
+.fsbtns .btn{font-family:var(--display);font-weight:400;font-size:1.5rem;padding:18px 10px}
+.fsbtns .f{background:var(--cyan);border-color:var(--cyan);color:#10142b}
+.fsbtns .s{background:var(--pink);border-color:var(--pink);color:#fff}
+.scoreline{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+
+/* talk */
+.me{background:var(--bg2);border:2px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:8px}
+.me p{margin:0;font-weight:900}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{font:800 .95rem var(--body);padding:7px 13px;border-radius:999px;border:2px solid var(--line);background:var(--panel);cursor:pointer}
+.pill[aria-pressed="true"]{background:var(--cyan);border-color:var(--cyan);color:#10142b}
+.pill.tf[aria-pressed="true"]{background:var(--sun);border-color:var(--sun)}
+.out{background:var(--panel2);border-radius:16px;padding:12px 16px;font-weight:800;display:grid;gap:6px}
+.out p{margin:0}
+.spin{font-family:var(--display);font-size:clamp(1.1rem,4vw,1.6rem);line-height:1.25;text-align:center;padding:18px 12px;border-radius:18px;background:linear-gradient(135deg,#3a2a6e,#1d2f6e);border:2px solid var(--violet);min-height:3.4em;display:grid;place-items:center}
+.ans{color:var(--muted);font-weight:700;text-align:center}
+
+/* result */
+.result{text-align:center;display:grid;gap:12px;justify-items:center;background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:24px 16px;margin-bottom:30px}
+.result .stars{font-size:2.6rem}
+.xpfloat{position:fixed;z-index:50;font-family:var(--display);color:var(--lime);pointer-events:none;animation:up 1s ease-out forwards;text-shadow:0 2px 8px #000}
+@keyframes up{to{transform:translateY(-50px);opacity:0}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:40}
+footer{color:var(--muted);font-size:.85rem;padding-bottom:30px}
+@media (prefers-reduced-motion:reduce){.shake,.pop,.xpfloat{animation:none}.mcard,.opt{transition:none}}
+/* extra: sports */
+.tbl{border-collapse:separate;border-spacing:4px;margin:0 auto 14px;font-weight:900}
+.tbl th,.tbl td{background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:6px 14px;text-align:center}
+.tbl th{color:var(--cyan);font-family:var(--display);font-weight:400}
+.tbl td.y{color:var(--ok)}.tbl td.n{color:var(--no)}
+.emo{font-size:3.4rem;line-height:1;display:block;text-align:center;margin-bottom:4px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr));gap:10px;margin-bottom:16px}
+.sp{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:10px 6px;cursor:pointer;display:grid;justify-items:center;gap:4px;font:800 .95rem var(--body)}
+.sp span{font-size:2.2rem;line-height:1}
+.sp:hover{border-color:var(--lime)}
+.op{display:grid;gap:10px}
+.op select{font:800 1rem var(--body);padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg2);color:var(--ink);max-width:100%}
+.scenebox{border-radius:18px;overflow:hidden;border:3px solid var(--line);background:#fdf3e1}
+.scene{display:block;width:100%;height:auto}
+.scene .hot{fill:transparent;stroke:transparent;stroke-width:5;cursor:pointer}
+.scene .hot:hover,.scene .hot:focus{stroke:#ffcf3a;stroke-dasharray:8 6;outline:none}
+.scene .hot.found{stroke:#ff4fa3;stroke-dasharray:none;fill:rgba(255,79,163,.15)}
+.scene .hot.safe{stroke:#1e8a4c;stroke-dasharray:none;fill:rgba(75,224,138,.15)}
+.rules .learn{grid-column:1/-1}
+.langbtn{font:900 .85rem var(--body);background:var(--panel);border:2px solid var(--line);border-radius:10px;height:34px;padding:0 10px;cursor:pointer;white-space:nowrap}
+.langbtn[aria-pressed="true"]{background:var(--lime);border-color:var(--lime);color:#14172f}
+.esl{display:block;color:#ffd9a0;font-style:italic;font-weight:700;font-size:.92rem;margin-top:4px}
+[data-es]{display:none}body.es-on [data-es]{display:block}
+.es-card{--c:var(--sun);margin-bottom:14px}
+.es-card p{margin:0}
+.learn{background:var(--panel);border:2px solid var(--line);border-top:6px solid var(--c,var(--cyan));border-radius:18px;padding:14px 18px;display:grid;gap:8px;font-weight:700}
+.learn .lt{font-family:var(--display);font-weight:400;font-size:1.25rem;color:var(--c,var(--cyan))}
+.learn p{margin:0;line-height:1.6}
+.learn .es{background:var(--bg2);border-radius:12px;padding:8px 12px;color:var(--muted);font-style:italic}
+.tl{width:100%;max-width:520px;height:auto;display:block;font-family:var(--body)}
+.gt{border-collapse:separate;border-spacing:0 6px;width:100%}
+.gt th{width:44px;background:var(--c,var(--cyan));color:#14172f;font-size:1.1rem;border-radius:10px 0 0 10px;padding:6px}
+.gt td{background:var(--bg2);border-radius:0 10px 10px 0;padding:8px 12px}
+.gt b{color:var(--c,var(--cyan))}
+.quad{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px}
+.quad div{background:var(--bg2);border:3px solid var(--q);border-radius:16px;padding:12px;display:grid;gap:2px;justify-items:center;text-align:center}
+.quad span{font-size:2rem}.quad b{color:var(--q);font-size:1.15rem}.quad small{color:var(--muted);font-weight:700}
+.tline{margin:0;padding-left:26px;display:grid;gap:8px;font-weight:800}
+.tline li{background:rgba(75,224,138,.12);border-left:4px solid var(--ok);border-radius:10px;padding:8px 12px}
+.mk{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.mk select{font:800 1rem var(--body);padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg2);color:var(--ink);flex:1 1 180px;min-width:0}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr));gap:10px}
+.acard{display:grid;gap:2px;justify-items:center;text-align:center;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:12px 8px;cursor:pointer;color:var(--ink);font:800 .95rem var(--body)}
+.acard:hover{border-color:var(--lime);transform:translateY(-2px)}
+.acard .ae{font-size:2.4rem;line-height:1.1}.acard b{color:var(--lime)}
+.acard .esl{display:none}body.es-on .acard .esl{display:block}
+.bigq{display:grid;justify-items:center;gap:8px;text-align:center;background:var(--bg2);border-radius:18px;padding:18px;margin:10px 0 14px}
+.bigq .ae{font-size:4rem;line-height:1}.bigq b{font-size:clamp(1.3rem,4vw,1.9rem)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;grid-column:1/-1}
+.side{background:var(--panel);border:2px solid var(--line);border-top:6px solid var(--c);border-radius:18px;padding:14px 16px;font-weight:700}
+.side .lt{font-family:var(--display);font-size:1.25rem;color:var(--c)}.side u{text-decoration-color:var(--c);text-decoration-thickness:3px}
+.learn u{text-decoration-color:var(--violet);text-decoration-thickness:3px}
+.story{grid-column:1/-1;background:#fffdf4;color:#1f2340;border-radius:16px;padding:14px 18px;font-weight:600;line-height:1.7}.story h3{margin:0 0 6px;font-family:var(--display);font-weight:400;color:#0f766e}.story b{color:#c2410c}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px;margin-top:10px}
+.bin{border:2px dashed var(--c);border-radius:14px;padding:10px;min-height:80px}.bin>b{color:var(--c);display:block;margin-bottom:6px}.bin div{display:flex;flex-wrap:wrap;gap:6px}
+.mkr{margin-top:12px}.mkr .row{margin-top:6px}.tag{background:var(--c);color:#14172f;border-radius:999px;padding:2px 10px;font-weight:900;font-size:.8rem}
+.btn.sm{padding:6px 12px;font-size:.9rem}.btn.on{background:var(--lime);color:#14172f;border-color:var(--lime)}
+.nbpage{background:#fffdf4;color:#1f2340;border-radius:16px;padding:16px;margin-top:14px;background-image:repeating-linear-gradient(transparent 0 27px,#d6e4ff 27px 28px);border-left:6px solid #ff8fa3;font-weight:700;line-height:28px}
+.nbpage h3{margin:0 0 10px;font-family:var(--display);font-weight:400;font-size:1.5rem;color:#d6336c}.nbpage b{color:#0f766e}
+@media print{body *{visibility:hidden}.nbpage,.nbpage *{visibility:visible}.nbpage{position:absolute;inset:0}}
+.whgrid{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.whc{background:var(--panel);border:2px solid var(--line);border-top:8px solid var(--c);border-radius:18px;padding:12px 14px;font-weight:700;display:grid;gap:6px}
+.whc p{margin:0}.whc b{color:var(--c)}.whc .es{background:var(--bg2);border-radius:10px;padding:6px 10px;color:var(--muted);font-style:italic;font-size:.92rem}
+.whh{display:flex;align-items:center;gap:8px}.whh b{font-family:var(--display);font-weight:400;font-size:1.9rem}.whi{font-size:2rem}.whh .btn{margin-left:auto}
+.qa{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--bg2);border-radius:10px;padding:6px 8px}.qa span{color:var(--muted)}
+.qq{background:none;border:0;color:var(--ink);font:800 1rem var(--body);cursor:pointer;text-align:left;padding:2px}.qq:hover{color:var(--c,var(--lime))}
+.yn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}.yn div{background:var(--bg2);border-radius:12px;padding:10px}.yn u{text-decoration-color:var(--lime);text-decoration-thickness:3px}
+.w1{color:var(--sun);font-weight:900}
+.slot{min-height:56px;background:var(--bg2);border:2px dashed var(--line);border-radius:14px;padding:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.tiles{display:flex;flex-wrap:wrap;gap:8px}
+.tile{font:900 1.1rem var(--body);padding:10px 16px;border-radius:12px;border:2px solid var(--c,var(--line));background:var(--panel);color:var(--c,var(--ink));cursor:pointer}
+.tile:disabled{opacity:.25;cursor:default}.tile.on{display:inline-block;cursor:default}
+.prof{grid-column:1/-1;display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;background:#fffdf4;color:#1f2340;border-radius:16px;padding:14px 18px;line-height:1.7;font-weight:600}
+.prof h3{margin:0;font-family:var(--display);font-weight:400;color:#c2410c}.prof b{color:#0f766e}.pava{font-size:4rem;line-height:1}.prof>div:last-child{flex:1 1 260px}
+.pn{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:800;margin:10px 0}
+.pn input,.iqr input{font:700 1rem var(--body);padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg2);color:var(--ink);flex:1 1 200px;min-width:0}
+.iq{display:grid;gap:8px}.iqr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-left:6px solid var(--c);background:var(--panel);border-radius:12px;padding:8px 10px}.iqr>b,.iqr>.qq{flex:1 1 220px}
+.iqr input:focus,.pn input:focus{outline:3px solid var(--c,var(--lime));outline-offset:1px}
+.nbpage ul,.nbpage ol{margin:6px 0 0;padding-left:1.3em}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="hud"><div class="inner">
+  <span class="lvl" id="lvl">LV 1 · ROOKIE</span>
+  <div class="xp" aria-hidden="true"><i id="xpbar"></i></div>
+  <span class="xpn" id="xpn">0 XP</span>
+  <span class="chip" title="Streak">🔥 <span id="streak">0</span></span>
+  <span class="chip" title="Stars">⭐ <span id="starsTot">0</span></span>
+  <button class="icon-btn" id="snd" type="button" aria-label="Sound on/off">🔊</button>
+  <button class="langbtn" id="lang" type="button" aria-pressed="false" title="Mostrar también en español">🇲🇽 ES</button>
+</div></div>
+
+<header class="hero"><div class="inner">
+  <div class="kick">Lesson 1 · WH-Questions · Online class A1–A2</div>
+  <h1><span style="color:#ffb454">What</span>, <span style="color:#5eead4">When</span>, <span style="color:#ff8fc8">Who</span> &amp; <span style="color:#7fb8ff">Where</span>?</h1>
+  <p class="lead">Question words help us <b>ask for specific information</b>. Learn when to use each one, practise the word order and interview a classmate online!</p>
+  <p class="lead esl" data-es>🇲🇽 Las palabras WH sirven para pedir información específica. Aprende cuándo usar cada una, practica el orden y entrevista a un compañero en línea.</p>
+</div></header>
+
+<main class="inner">
+  <section id="map" class="map" aria-label="Missions"></section>
+  <section id="view" hidden></section>
+  <footer>Lesson 1: WH-questions (What, When, Who, Where). Progress is saved in this browser. <button class="btn ghost" id="resetAll" type="button" style="padding:4px 10px;font-size:.8rem">Reset progress</button></footer>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+function el(t,c,h){const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
+const RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function speak(t){try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.92;s.speak(u);}catch(e){}}
+const G=" <span class='gap'>___</span> ";
+
+/* ---------- STATE ---------- */
+const KEY="whQuestions.v1";let S={xp:0,stars:{},best:0,mute:false};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"));}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}hud();}
+let streak=0;
+const LV=["ROOKIE","EXPLORER","CHALLENGER","EXPERT","MASTER","LEGEND"];
+function hud(){const l=Math.floor(S.xp/150);$("lvl").textContent="LV "+(l+1)+" · "+LV[Math.min(l,LV.length-1)];$("xpbar").style.width=((S.xp%150)/150*100)+"%";$("xpn").textContent=S.xp+" XP";$("streak").textContent=streak;$("starsTot").textContent=Object.values(S.stars).reduce((a,b)=>a+b,0);$("snd").textContent=S.mute?"🔇":"🔊";}
+function addXP(n,anchor){S.xp+=n;save();if(anchor&&!RM){const r=anchor.getBoundingClientRect();const f=el("div","xpfloat","+"+n+" XP");f.style.left=(r.left+r.width/2-30)+"px";f.style.top=(r.top-10)+"px";document.body.appendChild(f);setTimeout(()=>f.remove(),1000);}}
+$("snd").onclick=()=>{S.mute=!S.mute;save();};
+$("resetAll").onclick=()=>{if(confirm("Reset all your XP and stars?")){S={xp:0,stars:{},best:0,mute:S.mute};streak=0;save();showMap();}};
+
+/* ---------- SOUND + CONFETTI ---------- */
+let AC=null;
+function beep(ok){if(S.mute)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const notes=ok?[660,880]:[220,170];notes.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ok?"triangle":"sawtooth";o.frequency.value=f;g.gain.setValueAtTime(.0001,AC.currentTime+i*.09);g.gain.exponentialRampToValueAtTime(.12,AC.currentTime+i*.09+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+i*.09+.16);o.connect(g).connect(AC.destination);o.start(AC.currentTime+i*.09);o.stop(AC.currentTime+i*.09+.18);});}catch(e){}}
+function confetti(){if(RM)return;const c=$("fx"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;const cols=["#9be15d","#ff4fa3","#3be3ff","#ffcf3a","#9b7bff"];const P=Array.from({length:140},()=>({x:innerWidth/2,y:innerHeight/3,vx:(Math.random()-.5)*14,vy:Math.random()*-12-3,s:Math.random()*7+4,c:cols[Math.floor(Math.random()*5)],r:Math.random()*6}));let t=0;(function f(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.r+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore();});if(++t<120)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height);})();}
+const PRAISE=["Awesome!","Great job!","Nailed it!","Boom! 💥","Correct!","You rock!","Perfect!"];
+
+/* ---------- ENGINE ---------- */
+let keyHandler=null;
+document.addEventListener("keydown",e=>{if(keyHandler)keyHandler(e);});
+function fillGaps(card,a){const g=card.querySelectorAll(".prompt .gap");const p=a.split(" … ");g.forEach((x,k)=>{x.textContent=p[k]!==undefined?p[k]:"";x.classList.add("filled");});}
+function openMission(M){keyHandler=null;$("map").hidden=true;const v=$("view");v.hidden=false;
+  CUR=M;const E=S.es&&MES[M.id]||null;
+  v.innerHTML=`<div class="mtop"><button class="btn ghost" id="back" type="button">← Map${S.es?" · Mapa":""}</button><div><div class="kick">${M.boss?"Final battle":M.bonus?"Bonus mission":"Mission "+M.n} · ${M.ref}</div><h2>${M.icon} ${M.title}</h2>${E?`<div class="esl">🇲🇽 ${E.t}</div>`:""}</div></div><div class="mbar"><i id="mprog"></i></div>${M.intro?`<div class="intro">${M.intro}${E&&E.i?`<span class="esl">🇲🇽 ${E.i}</span>`:""}</div>`:""}${M.rules?`<div class="rules">${M.rules}</div>`:""}${E&&E.r?`<div class="learn es-card"><b class="lt">🇲🇽 Explicación en español</b>${E.r}</div>`:""}<div id="log" class="log"></div><div id="stage"></div>`;
+  $("back").onclick=showMap;window.scrollTo({top:0});return $("stage");}
+function runSteps(M,steps,opt){opt=opt||{};const stage=openMission(M);const log=$("log");let i=0,good=0,lives=opt.lives||0;
+  function next(){$("mprog").style.width=(i/steps.length*100)+"%";if(i>=steps.length)return endMission(M,good/steps.length);
+    const s=steps[i];stage.innerHTML="";const card=el("div","qcard pop");stage.appendChild(card);
+    card.innerHTML=`<div class="qmeta"><span>${i+1} / ${steps.length}</span>${opt.lives?`<span class="hearts" aria-label="${lives} lives">${"❤️".repeat(lives)}${"🖤".repeat(opt.lives-lives)}</span>`:`<span>🔥 ${streak}</span>`}</div>`;
+    if(s.custom){s.custom(card,res);return;}
+    card.insertAdjacentHTML("beforeend",`<div class="prompt">${s.q}</div>`);if(S.es)addEs(card,s);
+    const box=el("div","opts");card.appendChild(box);
+    (s.keep?s.o:shuffle(s.o)).forEach(o=>{const b=el("button","opt",o);b.type="button";b.dataset.v=o;b.onclick=()=>{if(card.dataset.done)return;card.dataset.done=1;const ok=s.any||o===s.a;b.classList.add(ok?"right":"wrong");if(!ok){const r=[...box.children].find(x=>x.dataset.v===s.a);if(r)r.classList.add("right");}fillGaps(card,s.a);res(ok,b);};box.appendChild(b);});
+    function res(ok,anchor){if(ok){good++;streak++;addXP(10+(streak>=3?5:0),anchor);beep(true);}else{streak=0;beep(false);card.classList.remove("pop");void card.offsetWidth;card.classList.add("shake");if(opt.lives)lives--;}hud();
+      const meta=card.querySelector(".hearts");if(meta)meta.textContent="❤️".repeat(lives)+"🖤".repeat(opt.lives-lives);
+      card.appendChild(el("div","fb "+(ok?"good":"bad"),(ok?PRAISE[Math.floor(Math.random()*PRAISE.length)]+(streak>=3?" 🔥 Streak x"+streak+"!":""):"Not quite. "+(s.a&&!s.custom?"Answer: <b>"+s.a+"</b>":""))+(s.why?"<span>"+s.why+"</span>":"")+(S.es&&s.say&&ESW[s.say]?"<span class='esl'>🇲🇽 "+s.say+" = "+ESW[s.say]+"</span>":"")+(S.es&&!ok?"<span class='esl'>🇲🇽 Casi. Revisa la respuesta correcta en verde.</span>":"")));
+      if(opt.log){const p=card.querySelector(".prompt").cloneNode(true);log.appendChild(el("div","bubble "+(s.side||""),p.innerHTML));}
+      if(s.say)speak(s.say);
+      if(opt.lives&&lives<=0){const go=el("button","btn pink","💀 Game over · Try again");go.type="button";go.onclick=()=>runSteps(M,opt.rebuild?opt.rebuild():steps,opt);card.appendChild(go);go.focus({preventScroll:true});return;}
+      const nb=el("button","btn go",i+1<steps.length?"Next →":"Finish 🏁");nb.type="button";nb.onclick=()=>{i++;next();};card.appendChild(nb);nb.focus({preventScroll:true});}}
+  next();}
+function endMission(M,ratio,extra){keyHandler=null;const st=ratio>=.9?3:ratio>=.6?2:1;S.stars[M.id]=Math.max(S.stars[M.id]||0,st);save();if(st>=2)confetti();
+  const p=$("mprog");if(p)p.style.width="100%";const stage=$("stage");const idx=MISSIONS.indexOf(M),nx=MISSIONS[idx+1];
+  stage.innerHTML="";const r=el("div","result pop",`<div class="kick">Mission complete</div><div class="stars">${starHtml(st)}</div><h2>${st===3?"Perfect!":st===2?"Great work!":"Good try!"}</h2>${extra||""}<p style="margin:0;color:var(--muted);font-weight:700">${Math.round(ratio*100)}% · Total: ${S.xp} XP</p>`);
+  const row=el("div","row");row.style.justifyContent="center";const a=el("button","btn","↻ Play again");a.type="button";a.onclick=()=>play(M);const b=el("button","btn ghost","🗺️ Map");b.type="button";b.onclick=showMap;row.append(a,b);
+  if(nx){const c=el("button","btn go","Next: "+nx.title+" →");c.type="button";c.onclick=()=>play(nx);row.append(c);}r.appendChild(row);stage.appendChild(r);}
+const starHtml=n=>[0,1,2].map(k=>k<n?"⭐":"<span class='off'>⭐</span>").join("");
+document.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(b){e.stopPropagation();speak(b.dataset.say);}},true);
+const pick3=(a,pool)=>shuffle([a,...shuffle(pool.filter(x=>x!==a)).slice(0,2)]);
+
+
+
+
+/* ---------- WH-words data ---------- */
+const tbl=rows=>`<table class="gt">${rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join("")}</table>`;
+const WC={What:"#ffb454",When:"#5eead4",Who:"#ff8fc8",Where:"#7fb8ff"};
+const WH=[
+ {w:"What",ic:"📦",es:"Qué / Cuál",fn:"things, actions and information",fes:"cosas, acciones e información",ans:"a thing / an action",ex:[["What is your name?","My name is Laura."],["What do you do?","I'm a nurse."],["What is your favorite food?","Pizza!"]]},
+ {w:"When",ic:"⏰",es:"Cuándo",fn:"time: days, dates, hours, moments",fes:"tiempo: días, fechas, horas, momentos",ans:"a time",ex:[["When is your birthday?","It's on May 5th."],["When do you study?","At night."],["When is the class?","On Monday at 7."]]},
+ {w:"Who",ic:"🧑",es:"Quién / Quiénes",fn:"people",fes:"personas",ans:"a person",ex:[["Who is your teacher?","Ms. García."],["Who is that man?","He's my dad."],["Who lives with you?","My sister."]]},
+ {w:"Where",ic:"📍",es:"Dónde / A dónde",fn:"places",fes:"lugares",ans:"a place",ex:[["Where are you from?","I'm from Mexico."],["Where do you live?","In Puebla."],["Where is the bathroom?","Next to the kitchen."]]}];
+const wcard=x=>`<div class="whc" style="--c:${WC[x.w]}"><div class="whh"><span class="whi">${x.ic}</span><b>${x.w}</b><button class="btn sm" type="button" data-say="${x.w}">🔊</button></div><p>❓ Asks about <b>${x.fn}</b></p><p>💬 Answer: <b>${x.ans}</b></p>${x.ex.map(e=>`<div class="qa"><button type="button" class="qq" data-say="${e[0]}">🔊 ${e[0]}</button><span>→ ${e[1]}</span></div>`).join("")}<p class="es">🇲🇽 <b>${x.w} = ${x.es}</b>. Pregunta por ${x.fes}.</p></div>`;
+const RU_RULES=`<div class="learn" style="--c:var(--lime);grid-column:1/-1"><b class="lt">❓ What are WH-questions?</b><p>Question words help us <b>ask for specific information</b>. We can't answer them with <s>yes</s> or <s>no</s>.</p><div class="yn"><div><b>Yes / No question</b><br>Do you live in Puebla? → <i>Yes, I do.</i></div><div><b>WH-question</b><br><u>Where</u> do you live? → <i>In Puebla.</i></div></div><p class="es">💡 Las WH-questions piden información específica. No se contestan con sí o no. Casi todas empiezan con <b>Wh</b>.</p></div>
+<div class="whgrid">${WH.map(wcard).join("")}</div>
+<div class="learn" style="--c:var(--sun);grid-column:1/-1"><b class="lt">🧱 Word order</b>${tbl([["be","<b>WH</b> + <b>am / is / are</b> + subject → <span class='w1'>Where</span> <b>is</b> my phone?"],["do","<b>WH</b> + <b>do / does</b> + subject + verb → <span class='w1'>What</span> <b>do</b> you <u>eat</u>? · <span class='w1'>When</span> <b>does</b> she <u>work</u>?"],["past","<b>WH</b> + <b>did</b> + subject + verb → <span class='w1'>Where</span> <b>did</b> you <u>go</u>?"],["⭐","<b>Who</b> as the subject → no do/does: <span class='w1'>Who</span> <u>lives</u> here? (not <s>Who does live</s>)"]])}<p>🔤 Contractions: What's = What is · Where's = Where is · Who's = Who is · When's = When is</p><p class="es">💡 Orden: palabra WH + verbo auxiliar (is / are / do / does / did) + sujeto + verbo. Con he / she / it usamos <b>is</b> o <b>does</b>. Si Who es el sujeto, no se usa do.</p></div>`;
+function ruSteps(){return [
+  {q:"WH-questions ask for…",o:["specific information","yes or no"],keep:true,a:"specific information"},
+  {q:"<b>Who</b> asks about…",o:["people 🧑","places 📍","time ⏰","things 📦"],keep:true,a:"people 🧑"},
+  {q:"<b>Where</b> asks about…",o:["people 🧑","places 📍","time ⏰","things 📦"],keep:true,a:"places 📍"},
+  {q:"<b>When</b> asks about…",o:["people 🧑","places 📍","time ⏰","things 📦"],keep:true,a:"time ⏰"},
+  {q:"<b>What</b> asks about…",o:["people 🧑","places 📍","time ⏰","things 📦"],keep:true,a:"things 📦"},
+  {q:"Which question is correct?",o:["Where do you live?","Where you live?","Where live you?"],a:"Where do you live?"},
+  {q:"Which question is correct?",o:["What does she do?","What do she does?","What she does?"],a:"What does she do?"},
+  {q:"Which question is correct?",o:["Who lives with you?","Who does live with you?","Who do lives with you?"],a:"Who lives with you?",why:"Who is the subject → no do/does"}];}
+
+/* ---------- 2 · ANSWER → WORD ---------- */
+const AW=[["At 8 o'clock.","When"],["In the kitchen.","Where"],["My best friend, Ana.","Who"],["A sandwich.","What"],["On Saturday.","When"],["In Canada.","Where"],["My mom.","Who"],["I'm a teacher.","What"],["Next month.","When"],["At the supermarket.","Where"],["Brad Pitt.","Who"],["Blue.","What"],["In the morning.","When"],["Under the table.","Where"],["The doctor.","Who"],["Soccer.","What"]];
+function awSteps(){return shuffle(AW).slice(0,10).map(a=>({q:`💬 Answer: <b>“${a[0]}”</b><small>Which question word do we need?</small>`,o:["What","When","Who","Where"],keep:true,a:a[1],say:a[0]}));}
+
+/* ---------- 3 · QUESTION → ANSWER ---------- */
+const QA=[["Where are you from?","I'm from Mexico."],["What is your name?","My name is Carlos."],["When is your birthday?","It's on June 12th."],["Who is your favorite singer?","Shakira."],["Where do you work?","At a hospital."],["What time is it?","It's 3 o'clock."],["When do you have English class?","On Tuesdays."],["Who is that girl?","She's my cousin."],["What do you have for breakfast?","Eggs and coffee."],["Where is the bank?","Next to the park."]];
+function qaSteps(){return shuffle(QA).slice(0,8).map(q=>({q:"❓ "+q[0]+"<small>Choose the best answer.</small>",o:pick3(q[1],QA.map(x=>x[1])),a:q[1],say:q[0]}));}
+
+/* ---------- 4 · COMPLETE ---------- */
+function cpSteps(){return shuffle([
+  {q:G+"is your English teacher? — Ms. López.",o:["Who","What","Where","When"],keep:true,a:"Who"},
+  {q:G+"do you live? — In Monterrey.",o:["Who","What","Where","When"],keep:true,a:"Where"},
+  {q:G+"is the party? — On Friday night.",o:["Who","What","Where","When"],keep:true,a:"When"},
+  {q:G+"is your favorite color? — Green.",o:["Who","What","Where","When"],keep:true,a:"What"},
+  {q:"Where"+G+"your parents live?",o:["do","does","is"],a:"do"},
+  {q:"What"+G+"your brother do?",o:["does","do","is"],a:"does"},
+  {q:"Where"+G+"my keys?",o:["are","is","do"],a:"are"},
+  {q:"When"+G+"you go to Cancún? — Last summer.",o:["did","do","does"],a:"did"},
+  {q:"Who"+G+"your best friend?",o:["is","does","do"],a:"is"},
+  {q:"What time"+G+"the movie start?",o:["does","do","is"],a:"does"}]);}
+
+/* ---------- 5 · BUILD THE QUESTION (word tiles) ---------- */
+const BQ=[["Where","do","you","live","?"],["What","is","your","name","?"],["When","is","your","birthday","?"],["Who","is","your","teacher","?"],["What","does","she","do","?"],["Where","did","you","go","?"],["When","do","you","study","?"],["Who","lives","with","you","?"]];
+function build(M){const st=openMission(M);const list=shuffle(BQ).slice(0,6);let n=0,ok=0,tries=0;
+  const show=()=>{const target=list[n];let got=[];tries=0;
+   st.innerHTML=`<div class="card"><div class="prompt">🧱 Build the question (${n+1}/${list.length})<small>Click the words in the correct order.</small>${S.es?`<span class="esl">🇲🇽 Da clic en las palabras en el orden correcto: palabra WH + auxiliar + sujeto + verbo.</span>`:""}</div>
+   <div class="slot" id="bs"></div><div class="tiles" id="bt"></div><p id="bf" style="font-weight:800;min-height:1.5em"></p><div class="row"><button class="btn" id="bu" type="button">↺ Undo</button><button class="btn" id="bn" type="button" hidden>${n<list.length-1?"Next →":"Finish ✔"}</button></div></div>`;
+   const draw=()=>{$("bs").innerHTML=got.map(w=>`<span class="tile on" style="${WC[w]?`--c:${WC[w]}`:""}">${w}</span>`).join(" ")||"<span style='color:var(--muted)'>…</span>";};
+   shuffle(target.map((w,i)=>[w,i])).forEach(([w,i])=>{const b=el("button","tile",w);b.type="button";if(WC[w])b.style.setProperty("--c",WC[w]);b.onclick=()=>{got.push(w);b.disabled=true;b.dataset.u=1;draw();
+     if(got.length===target.length){const good=got.join(" ")===target.join(" ");tries++;if(good){if(tries===1)ok++;beep(true);const s=target.slice(0,-1).join(" ")+"?";speak(s);$("bf").innerHTML="✅ "+s;$("bn").hidden=false;$("bu").hidden=true;$("bn").focus();}else{beep(false);$("bf").textContent="🤔 Not quite! Remember: WH-word + do/is + subject + verb. Try again!";setTimeout(()=>{got=[];draw();st.querySelectorAll("#bt .tile").forEach(t=>t.disabled=false);$("bf").textContent="";},1200);}}};$("bt").appendChild(b);});
+   $("bu").onclick=()=>{const w=got.pop();if(w===undefined)return;const t=[...st.querySelectorAll("#bt .tile")].reverse().find(x=>x.disabled&&x.textContent===w);if(t)t.disabled=false;draw();};
+   $("bn").onclick=()=>{n++;if(n<list.length)show();else endMission(M,ok/list.length);};draw();};
+  show();}
+
+/* ---------- 6 · READ THE PROFILE ---------- */
+const PROF=`<div class="prof"><div class="pava">👩‍🍳</div><div><h3>Meet Valeria!</h3><p>Hi! I'm <b>Valeria</b>. I'm 24 years old and I'm from <b>Oaxaca</b>, but now I live in <b>Mexico City</b>. I'm a <b>chef</b> at a small restaurant. I work <b>from Tuesday to Saturday</b>. My best friend is <b>Diego</b>. He's a musician. On Sundays, we go to the <b>park</b> and eat <b>ice cream</b>. My birthday is on <b>October 3rd</b>. My favorite food is <b>mole</b>, of course!</p></div></div>`;
+const PR_RULES=`<div class="rule" style="grid-column:1/-1"><b>📖 Read</b> Read about Valeria. Then answer the questions.</div>${PROF}`;
+function prSteps(){return [
+  {q:"Where is Valeria from?",o:["Oaxaca","Mexico City","Puebla"],keep:true,a:"Oaxaca"},
+  {q:"Where does she live now?",o:["Mexico City","Oaxaca","Diego's house"],keep:true,a:"Mexico City"},
+  {q:"What does she do?",o:["She's a chef.","She's a musician.","She's a teacher."],keep:true,a:"She's a chef."},
+  {q:"When does she work?",o:["From Tuesday to Saturday","On Sundays","Every day"],keep:true,a:"From Tuesday to Saturday"},
+  {q:"Who is Diego?",o:["Her best friend","Her brother","Her boss"],keep:true,a:"Her best friend"},
+  {q:"When is her birthday?",o:["October 3rd","March 10th","October 13th"],keep:true,a:"October 3rd"},
+  {q:"What is her favorite food?",o:["mole","ice cream","pizza"],keep:true,a:"mole"},
+  {q:"Answer: <b>“To the park.”</b> Which is the question?",o:["Where do they go on Sundays?","When do they go to the park?","Who goes to the park?"],keep:true,a:"Where do they go on Sundays?"}];}
+
+/* ---------- 7 · ONLINE INTERVIEW ---------- */
+const IQ=[["What","What is your name?","My name is …"],["Where","Where are you from?","I'm from …"],["Where","Where do you live?","I live in …"],["What","What do you do?","I'm a … / I study …"],["When","When is your birthday?","It's on …"],["Who","Who is your best friend?","My best friend is …"],["What","What is your favorite food?","My favorite food is …"],["When","When do you usually study English?","I study …"]];
+function interview(M){const st=openMission(M);
+  st.innerHTML=`<div class="card"><div class="prompt">🎥 Online interview<small>In a breakout room or on camera, ask your partner these questions. Write their answers. Then copy your report and paste it in the chat!</small>${S.es?`<span class="esl">🇲🇽 En una sala de grupos o en cámara, hazle estas preguntas a tu compañero. Escribe sus respuestas y pega tu reporte en el chat.</span>`:""}</div>
+  <label class="pn">👤 Partner's name: <input id="pn" type="text" placeholder="e.g. Diego" autocomplete="off"></label>
+  <div class="iq">${IQ.map((q,i)=>`<div class="iqr" style="--c:${WC[q[0]]}"><button type="button" class="qq" data-say="${q[1]}">🔊 ${q[1]}</button><input type="text" data-i="${i}" placeholder="${q[2]}" autocomplete="off"></div>`).join("")}</div>
+  <div class="nbpage"><h3>📝 My partner's report</h3><div id="rep"></div></div>
+  <div class="row"><button class="btn" id="cpy" type="button">📋 Copy for the chat</button><button class="btn go" id="idone" type="button">Finish ✔</button></div><p id="cf" style="font-weight:800"></p></div>`;
+  const make=()=>{const nm=$("pn").value.trim()||"My partner";const v=[...st.querySelectorAll("[data-i]")].map(x=>x.value.trim());
+    const L=[v[0]&&`Name: ${v[0]}`,v[1]&&`From: ${v[1]}`,v[2]&&`Lives in: ${v[2]}`,v[3]&&`Job / studies: ${v[3]}`,v[4]&&`Birthday: ${v[4]}`,v[5]&&`Best friend: ${v[5]}`,v[6]&&`Favorite food: ${v[6]}`,v[7]&&`Studies English: ${v[7]}`].filter(Boolean);
+    return {nm,L,txt:`🎤 Interview with ${nm}\n`+L.join("\n")};};
+  const draw=()=>{const r=make();$("rep").innerHTML=`<b>🎤 Interview with ${esc(r.nm)}</b><ul>${r.L.map(l=>`<li>${esc(l)}</li>`).join("")||"<li style='color:#888'>Write the answers above…</li>"}</ul>`;};
+  st.querySelectorAll("input").forEach(i=>i.oninput=draw);draw();
+  $("cpy").onclick=()=>{const t=make().txt;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>$("cf").textContent="✅ Copied! Paste it in the chat (Ctrl + V).",()=>$("cf").textContent="Select the report and copy it with Ctrl + C.");};
+  $("idone").onclick=()=>{const k=make().L.length;endMission(M,Math.max(.4,k/IQ.length),`<p style="font-weight:800">🎤 You asked ${k} of ${IQ.length} questions. Great job!</p>`);};}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- 8 · NOTEBOOK / CHAT PROJECT ---------- */
+const MYQ=[["Who","is your favorite person?"],["What","is your favorite hobby?"],["Where","do you want to travel?"],["When","is your favorite time of the day?"],["What","is your favorite movie?"],["Where","do you usually study?"]];
+function mine(M){const st=openMission(M);
+  st.innerHTML=`<div class="card"><div class="prompt">📓 Project · “All About Me” Q&amp;A<small>Answer the questions about you. Then copy the page in your notebook (or paste it in the class chat) and add a photo or a drawing!</small>${S.es?`<span class="esl">🇲🇽 Contesta las preguntas sobre ti. Copia la página en tu cuaderno (o pégala en el chat) y agrega una foto o un dibujo.</span>`:""}</div>
+  <div class="iq">${MYQ.map((q,i)=>`<div class="iqr" style="--c:${WC[q[0]]}"><b><span style="color:${WC[q[0]]}">${q[0]}</span> ${q[1]}</b><input type="text" data-m="${i}" placeholder="Write a full answer…" autocomplete="off"></div>`).join("")}<div class="iqr" style="--c:var(--lime)"><b>➕ Write your own WH-question:</b><input type="text" id="myq" placeholder="e.g. Where is your house?" autocomplete="off"><input type="text" id="mya" placeholder="Your answer" autocomplete="off"></div></div>
+  <div class="nbpage"><h3>✏️ All About Me</h3><ol id="mpl"></ol></div>
+  <div class="row"><button class="btn" id="mcp" type="button">📋 Copy</button><button class="btn" id="mprint" type="button">🖨️ Print</button><button class="btn go" id="mdone" type="button">Finish ✔</button></div><p id="mf" style="font-weight:800"></p></div>`;
+  const items=()=>{const a=MYQ.map((q,i)=>[q[0]+" "+q[1],st.querySelector(`[data-m="${i}"]`).value.trim()]);const q=$("myq").value.trim(),r=$("mya").value.trim();if(q)a.push([q,r]);return a;};
+  const draw=()=>{$("mpl").innerHTML=items().map(([q,a])=>`<li><b>${esc(q)}</b><br>${a?esc(a):"________________"}</li>`).join("");};
+  st.querySelectorAll("input").forEach(i=>i.oninput=draw);draw();
+  $("mcp").onclick=()=>{const t="✏️ All About Me\n"+items().map(([q,a])=>q+"\n→ "+(a||"…")).join("\n");(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>$("mf").textContent="✅ Copied! Paste it in the class chat.",()=>$("mf").textContent="Select the text and copy it with Ctrl + C.");};
+  $("mprint").onclick=()=>window.print();
+  $("mdone").onclick=()=>{const k=items().filter(x=>x[1]).length;endMission(M,Math.max(.4,k/MYQ.length),`<p style="font-weight:800">📓 ${k} answers! Now copy your page in your notebook or share it in the chat. 📸</p>`);};}
+
+/* ---------- BOSS ---------- */
+function bossSteps(){return shuffle([...ruSteps().slice(1),...awSteps(),...qaSteps(),...cpSteps(),...prSteps()]).slice(0,15);}
+
+/* ---------- MISSIONS ---------- */
+const MISSIONS=[
+ {id:"ru",n:1,icon:"📏",title:"Meet the WH-Words",ref:"Explanation",sub:"What · When · Who · Where",c:"var(--lime)",rules:RU_RULES,run:M=>runSteps(M,ruSteps())},
+ {id:"aw",n:2,icon:"🎯",title:"Which Word?",ref:"Function",sub:"Look at the answer, choose the word",c:WC.When,run:M=>runSteps(M,awSteps())},
+ {id:"qa",n:3,icon:"💬",title:"Question & Answer",ref:"Matching",sub:"Choose the best answer",c:WC.Who,run:M=>runSteps(M,qaSteps())},
+ {id:"cp",n:4,icon:"✍️",title:"Complete It",ref:"Grammar",sub:"WH-word + do / does / is",c:WC.What,run:M=>runSteps(M,cpSteps())},
+ {id:"bq",n:5,icon:"🧱",title:"Build the Question",ref:"Word order",sub:"Put the words in order",c:WC.Where,run:build},
+ {id:"pr",n:6,icon:"👩‍🍳",title:"Meet Valeria",ref:"Reading",sub:"Read and answer",c:"var(--sun)",rules:PR_RULES,run:M=>runSteps(M,prSteps())},
+ {id:"iv",n:7,icon:"🎥",title:"Online Interview",ref:"Speaking · breakout rooms",sub:"Ask your partner, share in the chat",c:"var(--pink)",run:interview},
+ {id:"my",n:8,icon:"📓",title:"All About Me",ref:"Project",sub:"Answer, copy and share",c:"var(--lime)",run:mine},
+ {id:"boss",n:9,icon:"👾",title:"Boss Battle",ref:"Everything",sub:"15 questions · only 3 lives!",boss:true,intro:"Mixed questions. You have <b>3 lives</b> ❤️❤️❤️. Good luck!",run:M=>runSteps(M,bossSteps(),{lives:3,rebuild:bossSteps})}];
+function play(M){M.run(M);}
+function showMap(){CUR=null;keyHandler=null;$("view").hidden=true;$("view").innerHTML="";const m=$("map");m.hidden=false;m.innerHTML="";
+  MISSIONS.forEach(M=>{const st=S.stars[M.id]||0;const E=S.es&&MES[M.id];const b=el("button","mcard"+(st?" done":"")+(M.boss?" boss":""));b.type="button";if(M.c)b.style.setProperty("--c",M.c);
+    b.innerHTML=`<span class="n">${M.n}</span><span class="ic">${M.icon}</span><span class="ref">${M.ref}</span><b>${M.title}</b><span class="sub">${M.sub}</span>${E?`<span class="esl">🇲🇽 ${E.t} · ${E.s}</span>`:""}<span class="stars" aria-label="${st} of 3 stars">${starHtml(st)}</span>`;b.onclick=()=>play(M);m.appendChild(b);});
+  hud();}
+
+/* ---------- SPANISH MODE ---------- */
+let CUR=null;
+const MES={
+ ru:{t:"Conoce las palabras WH",s:"Qué · Cuándo · Quién · Dónde",r:`<p>❓ Las <b>WH-questions</b> sirven para pedir <b>información específica</b>. No se contestan con sí o no.</p><p>📦 <b>What</b> = qué / cuál → cosas, acciones, información · <i>What is your name?</i> = ¿Cuál es tu nombre?<br>⏰ <b>When</b> = cuándo → tiempo · <i>When is your birthday?</i> = ¿Cuándo es tu cumpleaños?<br>🧑 <b>Who</b> = quién → personas · <i>Who is your teacher?</i> = ¿Quién es tu maestro?<br>📍 <b>Where</b> = dónde → lugares · <i>Where do you live?</i> = ¿Dónde vives?</p><p>🧱 <b>Orden:</b> palabra WH + is / are / do / does / did + sujeto + verbo. <i>Where <b>do</b> you live?</i> · <i>What <b>does</b> she do?</i></p>`},
+ aw:{t:"¿Qué palabra?",s:"Mira la respuesta y elige la palabra"},
+ qa:{t:"Pregunta y respuesta",s:"Elige la mejor respuesta"},
+ cp:{t:"Complétalo",s:"Palabra WH + do / does / is"},
+ bq:{t:"Arma la pregunta",s:"Ordena las palabras"},
+ pr:{t:"Conoce a Valeria",s:"Lee y contesta"},
+ iv:{t:"Entrevista en línea",s:"Pregunta a tu compañero y comparte en el chat"},
+ my:{t:"Todo sobre mí",s:"Contesta, copia y comparte"},
+ boss:{t:"Batalla final",s:"15 preguntas · ¡solo 3 vidas!",i:"Preguntas mezcladas. Tienes 3 vidas. ¡Suerte!"}};
+const ESW={What:"Qué / Cuál (cosas)",When:"Cuándo (tiempo)",Who:"Quién (personas)",Where:"Dónde (lugares)"};
+const ESQ=[[/^Which question word/,"¿Qué palabra WH necesitamos? Piensa: ¿es una cosa, un tiempo, una persona o un lugar?"],[/^Choose the best answer/,"Elige la mejor respuesta."]];
+const ESP=[[/^💬 Answer/,"Lee la respuesta."],[/^❓/,"Lee la pregunta y elige la mejor respuesta."],[/^WH-questions ask/,"Las WH-questions piden…"],[/<b>Who<\/b> asks/,"Who pregunta por…"],[/<b>Where<\/b> asks/,"Where pregunta por…"],[/<b>When<\/b> asks/,"When pregunta por…"],[/<b>What<\/b> asks/,"What pregunta por…"],[/^Which question is correct/,"¿Qué pregunta es correcta? Revisa el orden de las palabras."],[/^Where is Valeria from/,"¿De dónde es Valeria?"],[/^Where does she live/,"¿Dónde vive ahora?"],[/^What does she do/,"¿A qué se dedica?"],[/^When does she work/,"¿Cuándo trabaja?"],[/^Who is Diego/,"¿Quién es Diego?"],[/^When is her birthday/,"¿Cuándo es su cumpleaños?"],[/^What is her favorite food/,"¿Cuál es su comida favorita?"],[/Which is the question/,"¿Cuál es la pregunta para esta respuesta?"],[/do|does|did|is|are/,"Elige la palabra WH (qué, cuándo, quién, dónde) o el auxiliar (do / does / is / are / did)."]];
+function addEs(card,s){const p=card.querySelector(".prompt");p.querySelectorAll("small").forEach(sm=>{const t=sm.textContent.trim();for(const [re,es] of ESQ){if(re.test(t)){sm.insertAdjacentHTML("beforeend",`<span class="esl">🇲🇽 ${t.replace(re,es)}</span>`);break;}}});
+  for(const [re,es] of ESP){if(re.test(s.q)){p.insertAdjacentHTML("beforeend",`<span class="esl">🇲🇽 ${es}</span>`);break;}}
+  if(/<span class='h'>\(/.test(s.q)&&!p.querySelector(".esl"))p.insertAdjacentHTML("beforeend",`<span class="esl">🇲🇽 Completa con la forma correcta del verbo entre paréntesis.</span>`);
+  if(/class='gap'/.test(s.q)&&!p.querySelector(".esl"))p.insertAdjacentHTML("beforeend",`<span class="esl">🇲🇽 Elige la opción correcta para completar la oración.</span>`);}
+function applyLang(){document.body.classList.toggle("es-on",!!S.es);$("lang").setAttribute("aria-pressed",String(!!S.es));$("lang").textContent=S.es?"🇲🇽 ES ✓":"🇲🇽 ES";}
+$("lang").onclick=()=>{S.es=!S.es;save();applyLang();if(CUR)play(CUR);else showMap();};
+applyLang();
+showMap();
+</script>
+</body>
+</html>
